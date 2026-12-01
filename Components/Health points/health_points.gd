@@ -9,7 +9,7 @@ enum Faction{FACTION_1, FACTION_2, ENVIRONMENT}
 
 @export var parent_faction : Faction
 
-@export var openent_factions: Array[HealthPoints.Faction]
+@export var oponent_factions: Array[HealthPoints.Faction]
 @export var alied_factions: Array[HealthPoints.Faction]
 
 func _ready():
