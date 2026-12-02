@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dfrft2oip0178" path="res://NPCs/Enemies/base_enemie.gd" id="1_jdecw"]
 [ext_resource type="PackedScene" uid="uid://c2ambxwkvfm0x" path="res://Components/Health points/health_points.tscn" id="2_0wxtv"]
+[ext_resource type="PackedScene" uid="uid://vyr0bc1k372q" path="res://Components/Character Skills/Offensive/mele_atack_1.tscn" id="3_ffu0p"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_s3c3i"]
 
@@ -10,7 +11,7 @@
 [sub_resource type="SphereShape3D" id="SphereShape3D_s3c3i"]
 radius = 10.0
 
-[node name="BaseNPC" type="RigidBody3D" unique_id=524115287 node_paths=PackedStringArray("nav_agent", "detection_area", "healthpoints", "los_ray_cast") groups=["Enemies"]]
+[node name="BaseNPC" type="RigidBody3D" unique_id=524115287 node_paths=PackedStringArray("nav_agent", "detection_area", "healthpoints", "los_ray_cast", "available_atacks") groups=["Enemies"]]
 collision_layer = 4
 collision_mask = 5
 can_sleep = false
@@ -19,9 +20,18 @@ contact_monitor = true
 script = ExtResource("1_jdecw")
 nav_agent = NodePath("NavigationAgent3D")
 detection_area = NodePath("DetectionArea3D")
-speed = 10
+speed = 7
 healthpoints = NodePath("HealthPoints")
 los_ray_cast = NodePath("LOSRayCast3D")
+available_atacks = [NodePath("MeleAtack1")]
+roam_time = 4.0
+navegation_timer_wait_time = 0.1
+
+[node name="MeleAtack1" parent="." unique_id=1211337399 node_paths=PackedStringArray("skill_owner") instance=ExtResource("3_ffu0p")]
+skill_category = 2
+max_use_charges = 1
+skill_owner = NodePath("..")
+skill_cooldown_timer = 2.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2078278565]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)

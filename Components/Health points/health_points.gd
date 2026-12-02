@@ -20,7 +20,7 @@ func _ready():
 func receive_damage(faction : Faction, damage_type : Hazard.DamageType, dmage_amount : float):
 	#print("ouch, ",self.get_parent()," takes ",dmage_amount, " ", damage_type, " from an ",faction)
 	current_health_points -= dmage_amount
-	print(self.get_parent(), " has ", current_health_points, " out of ", max_health_points)
+	print(self.get_parent(), " has ", current_health_points, " out of ", max_health_points, " health points")
 
 func die():
 	pass

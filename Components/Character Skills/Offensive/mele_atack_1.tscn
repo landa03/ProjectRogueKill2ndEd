@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://vyr0bc1k372q"]
+
+[ext_resource type="Script" uid="uid://cxiwktn6ugoku" path="res://Components/Character Skills/Offensive/mele_atack_1.gd" id="1_ywlp0"]
+[ext_resource type="PackedScene" uid="uid://d3mepayau0ejd" path="res://Components/Hazard/hazard.tscn" id="2_1tcop"]
+
+[node name="MeleAtack1" type="Node" unique_id=1211337399 node_paths=PackedStringArray("hazard")]
+script = ExtResource("1_ywlp0")
+range = 2.0
+hazard = NodePath("Hazard")
+metadata/_custom_type_script = "uid://cfvmsouoq4076"
+
+[node name="Hazard" parent="." unique_id=1690427051 instance=ExtResource("2_1tcop")]
+faction = 1
+damage_type = 2
+dmage_amount = 5.0

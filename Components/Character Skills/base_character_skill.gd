@@ -1,14 +1,14 @@
 class_name CharacterSkill
 extends Node
 
-#signal skill_activated
+signal skill_activated
 #signal skill_finished
 #signal skill_not_available
 
 #@export var skill_name: String = "unamed_skill"
 #@export var skill_instance: CharacterSkill = self
 
-enum SkillCategory {UNKNOWN,MOVMENT}
+enum SkillCategory {UNKNOWN, MOVMENT, OFFENCIVE}
 @export var skill_category : SkillCategory = SkillCategory.UNKNOWN
 
 #enum MoovmentState
@@ -95,7 +95,7 @@ func skill_physics_process(delta: float):
 		#print("skill_duration_wait_time = ", skill_duration_wait_time)
 	elif skill_duration_timer_timeout_single_call:
 		_on_skill_duration_timer_timeout()
-		print(self,": _on_skill_duration_timer_timeout")
+		#print(self,": _on_skill_duration_timer_timeout")
 		skill_duration_timer_timeout_single_call = false
 		#print("once")
 	
@@ -105,7 +105,7 @@ func skill_physics_process(delta: float):
 		#print("skill_cooldown_wait_time = ", skill_cooldown_wait_time)
 	elif skill_cooldown_timer_timeout_single_call:
 		_on_skill_cooldown_timer_timeout()
-		print(self,": _on_skill_cooldown_timer_timeout")
+		#print(self,": _on_skill_cooldown_timer_timeout")
 		skill_cooldown_timer_timeout_single_call = false
 
 func activate_skill(delta:float = 1):
@@ -136,7 +136,7 @@ func activate_skill(delta:float = 1):
 		if is_skill_available and required_resource.curent_resource_amount >= cost_per_use:
 			print(self, "activate_skill")
 			current_use_charges -= 1
-			print(self," current_use_charges = ",current_use_charges)
+			#print(self," current_use_charges = ",current_use_charges)
 			is_skill_active = true
 			#skill_activated.emit(skill_instance)
 			if skill_activated_conected_callable:
@@ -166,7 +166,7 @@ func _on_skill_finished():
 
 func _on_skill_duration_timer_timeout():
 	if is_cooldown_available:
-		print("is_cooldown_available = ", is_cooldown_available)
+		#print("is_cooldown_available = ", is_cooldown_available)
 		is_skill_cooldown_timer_active = false
 		#if current_use_charges < max_use_charges:
 			#is_skill_cooldown_timer_active = false
@@ -178,7 +178,7 @@ func _on_skill_duration_timer_timeout():
 		if skill_finished_conected_callable:
 			skill_finished_conected_callable.call()
 	elif is_active_hold and is_skill_active:
-		print("is_active_hold = ", is_active_hold)
+		#print("is_active_hold = ", is_active_hold)
 		if required_resource == null:
 			activate_skill()
 		elif required_resource.curent_resource_amount >= cost_per_use:

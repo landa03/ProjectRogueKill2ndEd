@@ -21,7 +21,7 @@ extends RigidBody3D
 #FACTION
 #	ENEMY FACTION
 #	ALIE FACTIONS
-#	HELP ALIE
+#	HELP and INFORM ALIE
 #	ATACK ENEMIE
 
 enum NavegationState {ROAMING, INVESTIGATE, ATACK, DEFEND}
@@ -32,9 +32,10 @@ var current_navegation_state: NavegationState = NavegationState.ROAMING
 @export var roam_range: float = 30
 @export var speed = 3
 @export var healthpoints: HealthPoints
-@export var atack_range: float = 10
 @export var los_ray_cast: RayCast3D
+@export var available_atacks: Array[CharacterAtack]
 
+var atack_range: float = 0
 var next_location: Vector3
 var new_velosity: Vector3
 var entitie_to_atack: Node3D
@@ -45,6 +46,12 @@ var oponent_entities_inside_detection_area: Array[Node3D]
 var alied_entities_inside_detection_area: Array[Node3D]
 var alie_entities_in_los: Array[Node3D]
 
+@export var roam_time: float = 2
+var roam_wait_time: float = 0
+
+@export var investigate_time: float = 20
+var investigate_wait_time: float = 0
+
 var is_navegation_timer_mid_cycle: bool = false
 @export var is_navegation_timer_one_shot: bool = false
 var navegation_timer_time: float = 0
@@ -54,61 +61,37 @@ func _ready() -> void:
 	nav_agent.target_position = Vector3(0,0,0)
 	detection_area.body_entered.connect(_on_body_entered_detection_area)
 	initial_position = global_position
+	for atack in available_atacks:
+		if atack.range > atack_range:
+			atack_range = atack.range
+	print("atack range = ", atack_range)
 	
 
 func navegation_timer_timeout():
 	is_navegation_timer_mid_cycle = false
-	if entitie_to_atack:
-		#nav_agent.target_position = character_to_attack.global_position
-		#nav_agent.set_target_position(entitie_to_atack.global_position)
-		nav_agent.set_target_position(last_known_position_to_atack)
-
-	else:
-		nav_agent.target_position.x = initial_position.x + randf_range(-roam_range, roam_range)
-		nav_agent.target_position.z = initial_position.z + randf_range(-roam_range, roam_range)
-		nav_agent.target_position.y = initial_position.y + 1
 	
 	next_location = nav_agent.get_next_path_position()
 	new_velosity = (next_location - global_position).normalized() * speed
 	
 	linear_velocity.x = new_velosity.x
 	linear_velocity.z = new_velosity.z
-	#print("ring ring", navegation_timer_time)
-	#print("nav_agent.target_position = ", nav_agent.target_position)
-	#print("nav_agent.get_next_path_position() = ", nav_agent.get_next_path_position())
-	#print("global_position = ", global_position)
+
 
 
 func _on_body_entered_detection_area(body: Node3D):
 	for node in body.get_children():
 		if node is HealthPoints:
-			#if HealthPoints.Faction == healthpoints.openent_factions.any(HealthPoints.Faction)
-			#if healthpoints.oponent_factions.any(func(faction): return faction == node.parent_faction):
+
 			if healthpoints.oponent_factions.has(node.parent_faction):
 				if !oponent_entities_inside_detection_area.has(body):
 					oponent_entities_inside_detection_area.append(body)
 					print("oponent_entities = ",oponent_entities_inside_detection_area)
-			#if !enemies_inside_detection_area.has(body) and node.Faction != healthpoints.Faction and openent_factions.any(is_alied_faction):
-			#if !faction_entities_inside_detection_area.has(body):
-				#faction_entities_inside_detection_area.append(body)
-				#print(faction_entities_inside_detection_area)
-				#print("it can bleed!!")
-			
-		
-	#if body is RigidBody3D:
-		##print("body is RigidBody3D")
-##		TODO: make it work based on hp not in group
-		#for group in body.get_groups():
-			#if group == "Ally":
-				##print("body is Ally")
-				#character_to_attack = body
-				#update_target_location(body.global_position)
-		
+
+
 
 func _physics_process(delta: float) -> void:
 #	NAVEGATION_TIMER/
 	if navegation_timer_time < navegation_timer_wait_time:
-		#print("navegation_timer_time = ",navegation_timer_time)
 		navegation_timer_time = navegation_timer_time + delta
 		is_navegation_timer_mid_cycle = true
 	elif is_navegation_timer_mid_cycle and is_navegation_timer_one_shot:
@@ -139,12 +122,13 @@ func _physics_process(delta: float) -> void:
 		NavegationState.DEFEND:
 			defend_state(delta)
 #	/STATE_MATCHER
-var roam_time: float = 2
-var roam_wait_time: float = 0
+
+
 func roam_state(delta: float):
 	if entitie_to_atack:
-		change_navegation_state(NavegationState.INVESTIGATE)
 		investigate_wait_time = 0
+		#change_navegation_state(NavegationState.INVESTIGATE)
+		current_navegation_state = NavegationState.INVESTIGATE
 	
 	if roam_wait_time < roam_time:
 		roam_wait_time = roam_wait_time + delta
@@ -155,28 +139,40 @@ func roam_state(delta: float):
 		roam_wait_time = 0
 	
 	
-var investigate_time: float = 5
-var investigate_wait_time: float = 0
+
 func investigate_state(delta: float):
 	nav_agent.target_position = last_known_position_to_atack
 	if entitie_to_atack:
-		if global_position.distance_to(entitie_to_atack.global_position) < atack_range:
-			change_navegation_state(NavegationState.ATACK)
+		if global_position.distance_to(entitie_to_atack.global_position) <= atack_range:
+			#change_navegation_state(NavegationState.ATACK)
+			current_navegation_state = NavegationState.ATACK
 	else:
 		if investigate_wait_time < investigate_time:
 			investigate_wait_time = investigate_wait_time + delta
 		else:
-			change_navegation_state(NavegationState.ROAMING)
-			
+			print("wellp, back to roaming")
+			#change_navegation_state(NavegationState.ROAMING)
+			current_navegation_state = NavegationState.ROAMING
+
+
 func atack_state(delta: float):
-	pass
+	if !entitie_to_atack:
+		#change_navegation_state(NavegationState.INVESTIGATE)
+		current_navegation_state = NavegationState.INVESTIGATE
+		#if global_position.distance_to(entitie_to_atack.global_position) <= atack.range:
+			#if atack.is_skill_available:
+	elif global_position.distance_to(entitie_to_atack.global_position) > atack_range:
+		#change_navegation_state(NavegationState.INVESTIGATE)
+		current_navegation_state = NavegationState.INVESTIGATE
+	else:
+		for atack in available_atacks:
+			nav_agent.target_desired_distance = atack_range
+			atack.target = entitie_to_atack
+			atack.activate_skill(delta)
 	
 func defend_state(delta: float):
 	pass
 	
-func change_navegation_state(new_state) -> void:
-	if current_navegation_state == new_state:
-		return
-		
-	current_navegation_state = new_state
-	print("new_state = ",new_state)
+#func change_navegation_state(new_state) -> void:
+	#current_navegation_state = new_state
+	#print("new_state = ",new_state)

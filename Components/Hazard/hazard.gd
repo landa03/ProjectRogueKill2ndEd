@@ -1,5 +1,5 @@
 class_name Hazard
-extends Node3D
+extends Node
 
 #enum Faction{ALLY, ENEMY_1, ENVIRONMENT}
 enum DamageType{SLASHING, PIERCING, BLUDGEONING}
