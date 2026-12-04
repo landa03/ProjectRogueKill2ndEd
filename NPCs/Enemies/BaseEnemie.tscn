@@ -20,6 +20,7 @@ contact_monitor = true
 script = ExtResource("1_jdecw")
 nav_agent = NodePath("NavigationAgent3D")
 detection_area = NodePath("DetectionArea3D")
+roam_range = 5.0
 speed = 7
 healthpoints = NodePath("HealthPoints")
 los_ray_cast = NodePath("LOSRayCast3D")
