@@ -1,3 +1,4 @@
+class_name NonPlayableCharacter
 extends RigidBody3D
 
 #TODO:
@@ -60,6 +61,7 @@ var navegation_timer_time: float = 0
 func _ready() -> void:
 	nav_agent.target_position = Vector3(0,0,0)
 	detection_area.body_entered.connect(_on_body_entered_detection_area)
+	detection_area.body_exited.connect(_on_body_exited_detection_area)
 	initial_position = global_position
 	for atack in available_atacks:
 		if atack.range > atack_range:
@@ -86,8 +88,16 @@ func _on_body_entered_detection_area(body: Node3D):
 				if !oponent_entities_inside_detection_area.has(body):
 					oponent_entities_inside_detection_area.append(body)
 					print("oponent_entities = ",oponent_entities_inside_detection_area)
-
-
+			elif healthpoints.alied_factions.has(node.parent_faction):
+				if !alied_entities_inside_detection_area.has(body):
+					alied_entities_inside_detection_area.append(body)
+					print("alied_entities = ",alied_entities_inside_detection_area)
+					
+func _on_body_exited_detection_area(body: Node3D):
+	if oponent_entities_inside_detection_area.has(body):
+		oponent_entities_inside_detection_area.erase(body)
+	if alied_entities_inside_detection_area.has(body):
+		alied_entities_inside_detection_area.erase(body)
 
 func _physics_process(delta: float) -> void:
 #	NAVEGATION_TIMER/
@@ -100,16 +110,31 @@ func _physics_process(delta: float) -> void:
 	else:
 		navegation_timer_time = 0
 		navegation_timer_timeout()
-		
 #	/NAVEGATION_TIMER
 	
+#	DETECTION_RAY_CASTING/
+	var detected_enemies: Array[Node3D]
 	for oponent_entitie in oponent_entities_inside_detection_area:
 		los_ray_cast.target_position = oponent_entitie.global_position - global_position
 		if !los_ray_cast.is_colliding():
-			entitie_to_atack = oponent_entitie
-			last_known_position_to_atack = oponent_entitie.global_position
+			if !detected_enemies.has(oponent_entitie):
+				detected_enemies.append(oponent_entitie)
+			#entitie_to_atack = oponent_entitie
+			#last_known_position_to_atack = oponent_entitie.global_position
 		else:
-			entitie_to_atack = null
+			if detected_enemies.has(oponent_entitie):
+				detected_enemies.erase(oponent_entitie)
+			#entitie_to_atack = null
+#	/DETECTION_RAY_CASTING
+#	TARGET_PICKING/
+	for enemie in detected_enemies:
+		if !entitie_to_atack:
+			entitie_to_atack = enemie
+		elif global_position.distance_to(enemie.global_position) < global_position.distance_to(entitie_to_atack.global_position):
+			entitie_to_atack = enemie
+		
+#	/TARGET_PICKING
+
 	
 #	STATE_MATCHER/
 	match current_navegation_state:
@@ -124,7 +149,7 @@ func _physics_process(delta: float) -> void:
 #	/STATE_MATCHER
 
 
-func roam_state(delta: float):
+func roam_state(delta: float) -> void:
 	if entitie_to_atack:
 		investigate_wait_time = 0
 		#change_navegation_state(NavegationState.INVESTIGATE)
@@ -140,7 +165,7 @@ func roam_state(delta: float):
 	
 	
 
-func investigate_state(delta: float):
+func investigate_state(delta: float) -> void:
 	nav_agent.target_position = last_known_position_to_atack
 	if entitie_to_atack:
 		if global_position.distance_to(entitie_to_atack.global_position) <= atack_range:
@@ -155,7 +180,7 @@ func investigate_state(delta: float):
 			current_navegation_state = NavegationState.ROAMING
 
 
-func atack_state(delta: float):
+func atack_state(delta: float) -> void:
 	if !entitie_to_atack:
 		#change_navegation_state(NavegationState.INVESTIGATE)
 		current_navegation_state = NavegationState.INVESTIGATE
@@ -170,9 +195,12 @@ func atack_state(delta: float):
 			atack.target = entitie_to_atack
 			atack.activate_skill(delta)
 	
-func defend_state(delta: float):
+func defend_state(delta: float) -> void:
 	pass
 	
-#func change_navegation_state(new_state) -> void:
-	#current_navegation_state = new_state
-	#print("new_state = ",new_state)
+	
+func inform_alie(delta: float) -> void:
+	for alied_entitie in alied_entities_inside_detection_area:
+		if alied_entitie is NonPlayableCharacter:
+			#alied_entitie.
+			pass
