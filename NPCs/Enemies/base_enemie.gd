@@ -44,6 +44,7 @@ var last_known_position_to_atack: Vector3
 var initial_position: Vector3
 
 var oponent_entities_inside_detection_area: Array[Node3D]
+var oponent_entities_in_los: Array[Node3D]
 var alied_entities_inside_detection_area: Array[Node3D]
 var alie_entities_in_los: Array[Node3D]
 
@@ -113,21 +114,21 @@ func _physics_process(delta: float) -> void:
 #	/NAVEGATION_TIMER
 	
 #	DETECTION_RAY_CASTING/
-	var detected_enemies: Array[Node3D]
+	
 	for oponent_entitie in oponent_entities_inside_detection_area:
 		los_ray_cast.target_position = oponent_entitie.global_position - global_position
 		if !los_ray_cast.is_colliding():
-			if !detected_enemies.has(oponent_entitie):
-				detected_enemies.append(oponent_entitie)
+			if !oponent_entities_in_los.has(oponent_entitie):
+				oponent_entities_in_los.append(oponent_entitie)
 			#entitie_to_atack = oponent_entitie
 			#last_known_position_to_atack = oponent_entitie.global_position
 		else:
-			if detected_enemies.has(oponent_entitie):
-				detected_enemies.erase(oponent_entitie)
+			if oponent_entities_in_los.has(oponent_entitie):
+				oponent_entities_in_los.erase(oponent_entitie)
 			#entitie_to_atack = null
 #	/DETECTION_RAY_CASTING
 #	TARGET_PICKING/
-	for enemie in detected_enemies:
+	for enemie in oponent_entities_in_los:
 		if !entitie_to_atack:
 			entitie_to_atack = enemie
 		elif global_position.distance_to(enemie.global_position) < global_position.distance_to(entitie_to_atack.global_position):
@@ -198,7 +199,11 @@ func atack_state(delta: float) -> void:
 func defend_state(delta: float) -> void:
 	pass
 	
-	
+#	es como pasar una bola
+#	deveria pasar cuando empiesa o deja de detectar a un enemigo
+#	cuando deja de detectar un enemigo le pide una revision a su informado para eliminar la entidad de la lista de detectados o agregarlo
+#TODO: averiguar como almacenar y eliminar entidades detectadas por un informante
+# cuando informe a un aliado, debera revisar la info de su aliado
 func inform_alie(delta: float) -> void:
 	for alied_entitie in alied_entities_inside_detection_area:
 		if alied_entitie is NonPlayableCharacter:
