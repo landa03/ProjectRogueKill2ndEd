@@ -46,7 +46,7 @@ var initial_position: Vector3
 var oponent_entities_inside_detection_area: Array[Node3D]
 var oponent_entities_in_los: Array[Node3D]
 var alied_entities_inside_detection_area: Array[Node3D]
-var alie_entities_in_los: Array[Node3D]
+var alied_entities_in_los: Array[Node3D]
 
 @export var roam_time: float = 2
 var roam_wait_time: float = 0
@@ -67,7 +67,7 @@ func _ready() -> void:
 	for atack in available_atacks:
 		if atack.range > atack_range:
 			atack_range = atack.range
-	print("atack range = ", atack_range)
+	#print("atack range = ", atack_range)
 	
 
 func navegation_timer_timeout():
@@ -88,17 +88,22 @@ func _on_body_entered_detection_area(body: Node3D):
 			if healthpoints.oponent_factions.has(node.parent_faction):
 				if !oponent_entities_inside_detection_area.has(body):
 					oponent_entities_inside_detection_area.append(body)
-					print("oponent_entities = ",oponent_entities_inside_detection_area)
+					#print("oponent_entities = ",oponent_entities_inside_detection_area)
 			elif healthpoints.alied_factions.has(node.parent_faction):
-				if !alied_entities_inside_detection_area.has(body):
+				if !alied_entities_inside_detection_area.has(body) and body != self:
 					alied_entities_inside_detection_area.append(body)
-					print("alied_entities = ",alied_entities_inside_detection_area)
+					#print("alied_entities = ",alied_entities_inside_detection_area)
 					
 func _on_body_exited_detection_area(body: Node3D):
 	if oponent_entities_inside_detection_area.has(body):
 		oponent_entities_inside_detection_area.erase(body)
+	if oponent_entities_in_los.has(body):
+		oponent_entities_in_los.erase(body)
 	if alied_entities_inside_detection_area.has(body):
 		alied_entities_inside_detection_area.erase(body)
+	if alied_entities_in_los.has(body):
+		alied_entities_in_los.erase(body)
+	inform_alie(0, false)
 
 func _physics_process(delta: float) -> void:
 #	NAVEGATION_TIMER/
@@ -115,24 +120,42 @@ func _physics_process(delta: float) -> void:
 	
 #	DETECTION_RAY_CASTING/
 	
+	for alied_entitie in alied_entities_inside_detection_area:
+		los_ray_cast.target_position = alied_entitie.global_position - global_position
+		if !los_ray_cast.is_colliding():
+			if !alied_entities_in_los.has(alied_entitie):
+				alied_entities_in_los.append(alied_entitie)
+		else:
+			if alied_entities_in_los.has(alied_entitie):
+				alied_entities_in_los.erase(alied_entitie)
+				
 	for oponent_entitie in oponent_entities_inside_detection_area:
 		los_ray_cast.target_position = oponent_entitie.global_position - global_position
 		if !los_ray_cast.is_colliding():
 			if !oponent_entities_in_los.has(oponent_entitie):
 				oponent_entities_in_los.append(oponent_entitie)
-			#entitie_to_atack = oponent_entitie
-			#last_known_position_to_atack = oponent_entitie.global_position
+			#inform_alie(delta, true)
 		else:
 			if oponent_entities_in_los.has(oponent_entitie):
 				oponent_entities_in_los.erase(oponent_entitie)
-			#entitie_to_atack = null
+			#inform_alie(delta, false)
+			
 #	/DETECTION_RAY_CASTING
+
 #	TARGET_PICKING/
+	if oponent_entities_in_los.is_empty():
+		entitie_to_atack = null
+		
 	for enemie in oponent_entities_in_los:
 		if !entitie_to_atack:
 			entitie_to_atack = enemie
+			#print("entitie_to_atack = ", entitie_to_atack)
 		elif global_position.distance_to(enemie.global_position) < global_position.distance_to(entitie_to_atack.global_position):
 			entitie_to_atack = enemie
+			#print("entitie_to_atack = ", entitie_to_atack)
+			
+	if entitie_to_atack:
+		last_known_position_to_atack = entitie_to_atack.global_position
 		
 #	/TARGET_PICKING
 
@@ -140,10 +163,13 @@ func _physics_process(delta: float) -> void:
 #	STATE_MATCHER/
 	match current_navegation_state:
 		NavegationState.ROAMING:
+			print("...")
 			roam_state(delta)
 		NavegationState.INVESTIGATE:
+			print("!?")
 			investigate_state(delta)
 		NavegationState.ATACK:
+			#print("!!!")
 			atack_state(delta)
 		NavegationState.DEFEND:
 			defend_state(delta)
@@ -202,10 +228,31 @@ func defend_state(delta: float) -> void:
 #	es como pasar una bola
 #	deveria pasar cuando empiesa o deja de detectar a un enemigo
 #	cuando deja de detectar un enemigo le pide una revision a su informado para eliminar la entidad de la lista de detectados o agregarlo
-#TODO: averiguar como almacenar y eliminar entidades detectadas por un informante
-# cuando informe a un aliado, debera revisar la info de su aliado
-func inform_alie(delta: float) -> void:
-	for alied_entitie in alied_entities_inside_detection_area:
+#	TODO: averiguar como almacenar y eliminar entidades detectadas por un informante
+#	cuando informe a un aliado, debera revisar la info de su aliado
+func inform_alie(delta: float, is_informing: bool) -> void:
+	for alied_entitie in alied_entities_in_los:
 		if alied_entitie is NonPlayableCharacter:
-			#alied_entitie.
-			pass
+			#print("iwuiwui")
+			if is_informing:
+				for oponent_entitie in oponent_entities_in_los:
+					if !alied_entitie.oponent_entities_in_los.has(oponent_entitie):
+						alied_entitie.oponent_entities_in_los.append(oponent_entitie)
+			else:
+				print("poop")
+				for oponent_entitie in alied_entitie.oponent_entities_in_los:
+					if !alied_entitie.oponent_entities_inside_detection_area.has(oponent_entitie):
+						alied_entitie.oponent_entities_in_los.erase(oponent_entitie)
+						
+				for oponent_entitie in oponent_entities_in_los:
+					if !oponent_entities_inside_detection_area.has(oponent_entitie):
+						oponent_entities_in_los.erase(oponent_entitie)
+				
+				#for oponent_entitie in alied_entitie.oponent_entities_in_los:
+					#if !oponent_entities_in_los.has(oponent_entitie):
+						#oponent_entities_in_los.append(oponent_entitie)
+						#if !alied_entitie.oponent_entities_inside_detection_area.has(oponent_entitie) and alied_entitie.oponent_entities_in_los.has(oponent_entitie):
+							#alied_entitie.oponent_entities_in_los.erase(oponent_entitie)
+				#for oponent_entitie in oponent_entities_in_los:
+					#if !oponent_entities_inside_detection_area.has(oponent_entitie):
+						#oponent_entities_in_los.erase(oponent_entitie)

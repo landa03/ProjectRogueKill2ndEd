@@ -353,3 +353,6 @@ metadata/_editor_floor_ = Vector3(0, 2, 0)
 
 [node name="BaseNPC" parent="." unique_id=524115287 instance=ExtResource("4_aqwcr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.089729, 0, -20.95269)
+
+[node name="BaseNPC2" parent="." unique_id=535062373 instance=ExtResource("4_aqwcr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.345333, 0, -27.208494)

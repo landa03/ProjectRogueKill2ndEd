@@ -9,7 +9,7 @@
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_s3c3i"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_s3c3i"]
-radius = 10.0
+radius = 20.0
 
 [node name="BaseNPC" type="RigidBody3D" unique_id=524115287 node_paths=PackedStringArray("nav_agent", "detection_area", "healthpoints", "los_ray_cast", "available_atacks") groups=["Enemies"]]
 collision_layer = 4
