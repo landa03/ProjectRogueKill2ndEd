@@ -132,13 +132,14 @@ func _physics_process(delta: float) -> void:
 	for oponent_entitie in oponent_entities_inside_detection_area:
 		los_ray_cast.target_position = oponent_entitie.global_position - global_position
 		if !los_ray_cast.is_colliding():
+			print("i see enmie")
 			if !oponent_entities_in_los.has(oponent_entitie):
 				oponent_entities_in_los.append(oponent_entitie)
-			#inform_alie(delta, true)
+			inform_alie(delta, true)
 		else:
 			if oponent_entities_in_los.has(oponent_entitie):
 				oponent_entities_in_los.erase(oponent_entitie)
-			#inform_alie(delta, false)
+			inform_alie(delta, false)
 			
 #	/DETECTION_RAY_CASTING
 
@@ -163,10 +164,10 @@ func _physics_process(delta: float) -> void:
 #	STATE_MATCHER/
 	match current_navegation_state:
 		NavegationState.ROAMING:
-			print("...")
+			#print("...")
 			roam_state(delta)
 		NavegationState.INVESTIGATE:
-			print("!?")
+			#print("!?")
 			investigate_state(delta)
 		NavegationState.ATACK:
 			#print("!!!")
